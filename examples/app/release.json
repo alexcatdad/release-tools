@@ -1,0 +1,37 @@
+{
+  "schema": "release-tools/app/v1",
+  "app": "example-app",
+  "repo": "example-org/example-app",
+  "checks": ["check"],
+  "targets": [
+    {
+      "id": "darwin-arm64",
+      "os": "darwin",
+      "arch": "arm64",
+      "min_os": "14.0",
+      "runs": "local",
+      "build_task": "build:darwin-arm64",
+      "artifacts": [{ "name": "example-app-{version}-darwin-arm64.zip", "kind": "zip" }]
+    },
+    {
+      "id": "linux-amd64",
+      "os": "linux",
+      "arch": "amd64",
+      "min_os": "fedora-42",
+      "runs": "any",
+      "requires": ["rpmbuild"],
+      "build_task": "build:linux-amd64",
+      "validate_task": "validate:linux",
+      "packages": ["glibc"],
+      "artifacts": [
+        { "name": "example-app-{version}-linux-amd64.tar.gz", "kind": "tar.gz" },
+        { "name": "example-app-{version}.x86_64.rpm", "kind": "rpm" }
+      ]
+    }
+  ],
+  "migration": { "floor": "1.12.3" },
+  "signing": {
+    "macos": { "targets": ["darwin-arm64"], "entitlements": "packaging/entitlements.plist", "notarize": true, "staple": false }
+  },
+  "tap": { "repo": "example-org/homebrew-tap", "kind": "formula", "package": "example-app" }
+}

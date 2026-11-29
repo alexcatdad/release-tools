@@ -1,0 +1,54 @@
+{
+  "schema": "release-tools/manifest/v1",
+  "app": "example-app",
+  "repo": "example-org/example-app",
+  "version": "2026.10.24.1",
+  "tag": "v2026.10.24.1",
+  "reserved_at": "2026-10-24T09:15:00Z",
+  "state": "published",
+  "provenance": "local",
+  "tool": { "version": "v0.1.0", "commit": "0000000000000000000000000000000000000001" },
+  "source": {
+    "commit": "1111111111111111111111111111111111111111",
+    "tree": "2222222222222222222222222222222222222222",
+    "locks": [{ "path": "go.sum", "sha256": "3333333333333333333333333333333333333333333333333333333333333333" }],
+    "target_ids": ["darwin-arm64"]
+  },
+  "toolchains": [{ "name": "go", "version": "1.26.1" }],
+  "targets": [
+    {
+      "id": "darwin-arm64",
+      "builder": "coordinator",
+      "status": "succeeded",
+      "artifacts": [
+        {
+          "name": "example-app-2026.10.24.1-darwin-arm64.zip",
+          "kind": "zip",
+          "size": 1048576,
+          "input_sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+          "sha256": "5555555555555555555555555555555555555555555555555555555555555555"
+        }
+      ]
+    }
+  ],
+  "checks": [{ "task": "check", "status": "succeeded" }],
+  "notarization": [
+    { "artifact": "example-app-2026.10.24.1-darwin-arm64.zip", "submission_id": "00000000-0000-0000-0000-000000000000", "status": "Accepted", "stapled": false }
+  ],
+  "release": {
+    "id": 1,
+    "url": "https://github.com/example-org/example-app/releases/tag/v2026.10.24.1",
+    "draft": false,
+    "assets": [
+      {
+        "id": 10,
+        "name": "example-app-2026.10.24.1-darwin-arm64.zip",
+        "sha256": "5555555555555555555555555555555555555555555555555555555555555555",
+        "url": "https://github.com/example-org/example-app/releases/download/v2026.10.24.1/example-app-2026.10.24.1-darwin-arm64.zip"
+      }
+    ]
+  },
+  "steps": [
+    { "name": "build", "status": "succeeded", "started": "2026-10-24T09:16:00Z", "finished": "2026-10-24T09:20:00Z" }
+  ]
+}

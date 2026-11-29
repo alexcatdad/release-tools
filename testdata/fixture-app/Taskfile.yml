@@ -1,0 +1,59 @@
+version: "3"
+
+# Synthetic consumer used by the integration test. The release section is
+# the documented consumer snippet (docs/consumer.md); only the pin values
+# come from the environment here so the test can point at a temporary tag.
+
+vars:
+  RELTOOL_TAG: '{{.FIXTURE_RELTOOL_TAG}}'
+  RELTOOL_COMMIT: '{{.FIXTURE_RELTOOL_COMMIT}}'
+  RELTOOL_SRC: '{{.FIXTURE_RELTOOL_SRC}}'
+  RELTOOL:
+    sh: echo "${XDG_CACHE_HOME:-$HOME/.cache}/release-tools/{{.RELTOOL_COMMIT}}/reltool"
+
+tasks:
+  # --- app-owned recipes ---
+  check:
+    cmds:
+      - test -z "$FIXTURE_FAIL_CHECK"
+
+  build:darwin-arm64:
+    cmds:
+      - '{ cat content.txt; echo "darwin $RELEASE_VERSION $MACOS_BUNDLE_VERSION"; } > "$RELEASE_OUT/fixture-$RELEASE_VERSION-darwin-arm64.zip"'
+
+  build:linux-amd64:
+    cmds:
+      - '{ cat content.txt; echo "linux $RELEASE_VERSION $RPM_VERSION"; } > "$RELEASE_OUT/fixture-$RELEASE_VERSION-linux-amd64.tar.gz"'
+
+  # --- release-tools consumer snippet ---
+  reltool:install:
+    internal: true
+    status:
+      - test -x "{{.RELTOOL}}"
+    cmds:
+      - git -C "{{.RELTOOL_SRC}}" show "{{.RELTOOL_COMMIT}}:scripts/install-reltool.sh" | sh -s -- "{{.RELTOOL_SRC}}" "{{.RELTOOL_TAG}}" "{{.RELTOOL_COMMIT}}"
+
+  release:check:
+    deps: [reltool:install]
+    cmds:
+      - '"{{.RELTOOL}}" release check --task-exe "{{.TASK_EXE}}" {{.CLI_ARGS}}'
+
+  release:prepare:
+    deps: [reltool:install]
+    cmds:
+      - '"{{.RELTOOL}}" release prepare --task-exe "{{.TASK_EXE}}" {{.CLI_ARGS}}'
+
+  release:
+    deps: [reltool:install]
+    cmds:
+      - '"{{.RELTOOL}}" release run --task-exe "{{.TASK_EXE}}" {{.CLI_ARGS}}'
+
+  release:resume:
+    deps: [reltool:install]
+    cmds:
+      - '"{{.RELTOOL}}" release resume --task-exe "{{.TASK_EXE}}" {{.CLI_ARGS}}'
+
+  release:abandon:
+    deps: [reltool:install]
+    cmds:
+      - '"{{.RELTOOL}}" release abandon {{.CLI_ARGS}}'

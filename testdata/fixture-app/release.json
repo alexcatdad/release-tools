@@ -1,0 +1,26 @@
+{
+  "schema": "release-tools/app/v1",
+  "app": "fixture",
+  "repo": "example-org/fixture",
+  "checks": ["check"],
+  "targets": [
+    {
+      "id": "darwin-arm64",
+      "os": "darwin",
+      "arch": "arm64",
+      "min_os": "14.0",
+      "build_task": "build:darwin-arm64",
+      "artifacts": [{ "name": "fixture-{version}-darwin-arm64.zip", "kind": "zip" }]
+    },
+    {
+      "id": "linux-amd64",
+      "os": "linux",
+      "arch": "amd64",
+      "min_os": "fedora-42",
+      "runs": "any",
+      "build_task": "build:linux-amd64",
+      "artifacts": [{ "name": "fixture-{version}-linux-amd64.tar.gz", "kind": "tar.gz" }]
+    }
+  ],
+  "migration": { "floor": "1.12.3" }
+}

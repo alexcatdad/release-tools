@@ -1,0 +1,26 @@
+{
+  "schema": "release-tools/local/v1",
+  "coordinator": "coordinator-mac",
+  "limits": { "max_parallel": 2, "min_free_disk_mb": 4096 },
+  "workers": [
+    {
+      "name": "fedora-worker",
+      "ssh": "builder@fedora.example.test",
+      "work_dir": "/var/tmp/release-tools",
+      "capabilities": ["linux", "amd64", "fedora-42", "rpmbuild", "podman"],
+      "max_jobs": 2
+    },
+    {
+      "name": "nix-worker",
+      "ssh": "builder@nix.example.test",
+      "work_dir": "/var/tmp/release-tools",
+      "task": "nix run nixpkgs#go-task --",
+      "capabilities": ["linux", "amd64", "nix"],
+      "max_jobs": 4,
+      "disabled": true
+    }
+  ],
+  "signing": {
+    "example-app": { "identity": "Developer ID Application: Example (EXAMPLE123)", "notary_profile": "example-notary" }
+  }
+}

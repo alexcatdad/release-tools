@@ -1,0 +1,62 @@
+# Validation only: every job calls alexcatdad/ci-actions with repository-owned
+# task commands. Releases are never built, published, tagged or triggered from
+# CI. Runner images have no Task binary, so commands run the go-task pinned in
+# tools/go.mod through `go tool`.
+name: Validation
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '23 6 * * 1'
+permissions: {}
+concurrency:
+  group: validation-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  pr:
+    if: github.event_name == 'pull_request'
+    permissions:
+      contents: read
+    uses: alexcatdad/ci-actions/.github/workflows/validate-pr.yml@515066dac791f5a1222cfc99be038c220980ce23
+    with:
+      go-version: '1.27.3'
+      # govulncheck (task security) checks vulnerable Go dependencies.
+      dependency-review: false
+      lint-command: go tool -modfile=tools/go.mod task lint security
+      build-command: go tool -modfile=tools/go.mod task build
+      test-command: go tool -modfile=tools/go.mod task test integration
+  pr-macos:
+    # reltool runs on macOS coordinators; keep a macOS test leg.
+    if: github.event_name == 'pull_request'
+    permissions:
+      contents: read
+    uses: alexcatdad/ci-actions/.github/workflows/validate-pr.yml@515066dac791f5a1222cfc99be038c220980ce23
+    with:
+      runner: macos-26
+      go-version: '1.27.3'
+      leak-scan: false
+      dependency-review: false
+      build-command: go tool -modfile=tools/go.mod task build
+      test-command: go tool -modfile=tools/go.mod task test integration
+  main:
+    if: github.event_name == 'push' || github.event_name == 'schedule'
+    permissions:
+      contents: read
+    uses: alexcatdad/ci-actions/.github/workflows/validate-main.yml@515066dac791f5a1222cfc99be038c220980ce23
+    with:
+      go-version: '1.27.3'
+      test-command: go tool -modfile=tools/go.mod task lint test
+      integration-command: go tool -modfile=tools/go.mod task integration
+      security-command: go tool -modfile=tools/go.mod task security
+  main-macos:
+    if: github.event_name == 'push' || github.event_name == 'schedule'
+    permissions:
+      contents: read
+    uses: alexcatdad/ci-actions/.github/workflows/validate-main.yml@515066dac791f5a1222cfc99be038c220980ce23
+    with:
+      runner: macos-26
+      go-version: '1.27.3'
+      leak-scan: false
+      test-command: go tool -modfile=tools/go.mod task test
+      integration-command: go tool -modfile=tools/go.mod task integration

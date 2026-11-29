@@ -1,0 +1,5 @@
+/bin/
+/dist/
+*.local.json
+.DS_Store
+/.claude/

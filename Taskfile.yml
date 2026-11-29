@@ -1,0 +1,48 @@
+version: "3"
+
+# Development tasks for release-tools itself. Run with: go tool -modfile=tools/go.mod task <name>
+
+tasks:
+  check:
+    desc: Lint, vet and test
+    cmds:
+      - task: lint
+      - task: test
+
+  fmt:
+    cmds:
+      - test -z "$(gofmt -l .)" || (gofmt -l . && exit 1)
+
+  lint:
+    desc: gofmt, go vet and golangci-lint (pinned)
+    cmds:
+      - task: fmt
+      - go vet ./...
+      - go run github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0 run ./...
+
+  test:
+    desc: Unit tests with the race detector, then a reltool build
+    cmds:
+      - go test -race ./...
+      - go build -trimpath -o /dev/null ./cmd/reltool
+
+  security:
+    desc: Vulnerability scan of reachable code (pinned govulncheck)
+    cmds:
+      - go run golang.org/x/vuln/cmd/govulncheck@v1.9.0 ./...
+
+  integration:
+    desc: Run the consumer Taskfile lifecycle with real Go Task
+    cmds:
+      - go test -tags integration -count=1 ./internal/integration/
+
+  build:
+    desc: Build reltool into ./bin
+    cmds:
+      - go build -trimpath -o bin/reltool ./cmd/reltool
+
+  validate-examples:
+    desc: Validate the synthetic example contracts
+    cmds:
+      - go run ./cmd/reltool config validate --app examples/app/release.json --local examples/local/config.json
+      - go run ./cmd/reltool manifest validate examples/manifest.json
